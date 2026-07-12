@@ -3,7 +3,7 @@ game 'gta5'
 
 author 'Reluctant'
 description 'In-game vehicle handling editor'
-version '0.9.5'
+version '1.0.0'
 
 shared_scripts {
     'config.lua',
