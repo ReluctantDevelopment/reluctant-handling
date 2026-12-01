@@ -161,16 +161,24 @@ end
 
 local function OpenEditor()
     local ped = PlayerPedId()
-    if not IsPedInAnyVehicle(ped, false) then return end
+    if not IsPedInAnyVehicle(ped, false) then
+        Notify('You need to be in a vehicle to use the handling editor')
+        return
+    end
 
     local vehicle = GetVehiclePedIsIn(ped, false)
+    if GetPedInVehicleSeat(vehicle, -1) ~= ped then
+        Notify('You need to be the driver to use the handling editor')
+        return
+    end
+
     local modelName = GetDisplayNameFromVehicleModel(GetEntityModel(vehicle))
     local vehType = DetectVehicleType(vehicle)
 
     editVehicle = vehicle
     editVehicleType = vehType
 
-    RestoreVehicleState(vehicle)
+    if Config.keepVehicleFixed then RestoreVehicleState(vehicle) end
 
     local handling = CollectHandling(vehicle)
     local sub = CollectSubHandling(vehicle, vehType)
@@ -224,13 +232,14 @@ RegisterNUICallback('setHandlingFloat', function(data, cb)
 end)
 
 RegisterNUICallback('setHandlingInt', function(data, cb)
+    local value = math.floor(tonumber(data.value) or 0)
     WithEditableVehicle(function(vehicle)
         if data.field == 'nInitialDriveGears' then
-            SetVehicleHighGear(vehicle, math.floor(data.value))
+            SetVehicleHighGear(vehicle, value)
         end
-        SetVehicleHandlingInt(vehicle, 'CHandlingData', data.field, data.value)
+        SetVehicleHandlingInt(vehicle, 'CHandlingData', data.field, value)
     end)
-    if activeHandling then activeHandling[data.field] = data.value end
+    if activeHandling then activeHandling[data.field] = value end
     cb('ok')
 end)
 
@@ -245,7 +254,7 @@ end)
 
 RegisterNUICallback('setSubHandlingFloat', function(data, cb)
     WithEditableVehicle(function(vehicle)
-        SetVehicleHandlingFloat(vehicle, data.className, data.field, data.value + 0.0)
+        pcall(SetVehicleHandlingFloat, vehicle, data.className, data.field, data.value + 0.0)
     end)
     if activeSubHandling then activeSubHandling[data.field] = data.value end
     cb('ok')
@@ -306,7 +315,7 @@ CreateThread(function()
                 else
                     if not applyPaused then ApplyActiveHandling() end
 
-                    if isOpen then
+                    if isOpen and Config.keepVehicleFixed then
                         maintainFrame = maintainFrame + 1
                         if maintainFrame >= 300 then
                             maintainFrame = 0
@@ -365,4 +374,13 @@ RegisterNUICallback('removeVehicleMods', function(_, cb)
         RefreshEditorData(editVehicle, editVehicleType)
     end
     cb('ok')
+end)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= GetCurrentResourceName() or not isOpen then return end
+    SetNuiFocus(false, false)
+end)
+
+RegisterNetEvent('reluctant-handling:denied', function()
+    Notify('You do not have permission to use the handling editor')
 end)

@@ -1,0 +1,366 @@
+export type FieldType = 'float' | 'int' | 'vector';
+
+export interface HandlingField {
+  field: string;
+  label: string;
+  group: string;
+  type: FieldType;
+  min: number;
+  max: number;
+  step: number;
+  description: string;
+}
+
+export const HANDLING_GROUPS = ['Engine', 'Drive', 'Brakes', 'Traction', 'Suspension', 'Damage', 'Misc'] as const;
+
+export const HANDLING_FIELDS: HandlingField[] = [
+  // Engine
+  {
+    field: 'fMass',
+    label: 'Mass',
+    group: 'Engine',
+    type: 'float',
+    min: 100, max: 100000, step: 50,
+    description: 'Mass of the vehicle in kilograms. Affects collision physics and acceleration.',
+  },
+  {
+    field: 'fInitialDragCoeff',
+    label: 'Drag Coefficient',
+    group: 'Engine',
+    type: 'float',
+    min: 0, max: 100, step: 0.01,
+    description: 'Aerodynamic drag. Lower = less drag and higher top speed. Works with fInitialDriveMaxFlatVel to enforce a hard limiter.',
+  },
+  {
+    field: 'fDownforceModifier',
+    label: 'Downforce',
+    group: 'Engine',
+    type: 'float',
+    min: 0, max: 100, step: 0.1,
+    description: 'Amount of downforce applied at speed. Improves high-speed grip and stability.',
+  },
+  {
+    field: 'fPercentSubmerged',
+    label: '% Submerged',
+    group: 'Engine',
+    type: 'float',
+    min: 0, max: 100, step: 1,
+    description: 'Percentage of vehicle depth that triggers the engine cutoff when submerged in water.',
+  },
+
+  // Drive
+  {
+    field: 'fDriveBiasFront',
+    label: 'Drive Bias Front',
+    group: 'Drive',
+    type: 'float',
+    min: 0, max: 1, step: 0.01,
+    description: 'Drive torque bias. 0.0 = full RWD, 0.5 = balanced AWD, 1.0 = full FWD.',
+  },
+  {
+    field: 'nInitialDriveGears',
+    label: 'Drive Gears',
+    group: 'Drive',
+    type: 'int',
+    min: 1, max: 10, step: 1,
+    description: 'Number of forward gears. More gears = smoother acceleration curve.',
+  },
+  {
+    field: 'fInitialDriveForce',
+    label: 'Drive Force',
+    group: 'Drive',
+    type: 'float',
+    min: 0, max: 5, step: 0.01,
+    description: 'Engine torque multiplier. Higher values produce more acceleration and torque.',
+  },
+  {
+    field: 'fDriveInertia',
+    label: 'Drive Inertia',
+    group: 'Drive',
+    type: 'float',
+    min: 0.01, max: 5, step: 0.01,
+    description: 'Rate at which engine RPM changes. Lower = more responsive, higher = smoother.',
+  },
+  {
+    field: 'fClutchChangeRateScaleUpShift',
+    label: 'Upshift Rate',
+    group: 'Drive',
+    type: 'float',
+    min: 0.1, max: 10, step: 0.1,
+    description: 'Speed at which clutch engages when upshifting. Higher = faster gear changes.',
+  },
+  {
+    field: 'fClutchChangeRateScaleDownShift',
+    label: 'Downshift Rate',
+    group: 'Drive',
+    type: 'float',
+    min: 0.1, max: 10, step: 0.1,
+    description: 'Speed at which clutch engages when downshifting. Higher = faster gear changes.',
+  },
+  {
+    field: 'fInitialDriveMaxFlatVel',
+    label: 'Max Flat Velocity',
+    group: 'Drive',
+    type: 'float',
+    min: 10, max: 500, step: 1,
+    description: 'Hard top speed cap on flat ground (km/h). Works with fInitialDragCoeff as a velocity limiter.',
+  },
+
+  // Brakes
+  {
+    field: 'fBrakeForce',
+    label: 'Brake Force',
+    group: 'Brakes',
+    type: 'float',
+    min: 0, max: 5, step: 0.01,
+    description: 'Multiplier for braking force. Higher = shorter stopping distances.',
+  },
+  {
+    field: 'fBrakeBiasFront',
+    label: 'Brake Bias Front',
+    group: 'Brakes',
+    type: 'float',
+    min: 0, max: 1, step: 0.01,
+    description: 'Braking force distribution. Higher = more front bias, lower = more rear bias.',
+  },
+  {
+    field: 'fHandBrakeForce',
+    label: 'Handbrake Force',
+    group: 'Brakes',
+    type: 'float',
+    min: 0, max: 5, step: 0.01,
+    description: 'Strength of the handbrake. Higher values lock the rear wheels more aggressively.',
+  },
+
+  // Traction
+  {
+    field: 'fSteeringLock',
+    label: 'Steering Lock',
+    group: 'Traction',
+    type: 'float',
+    min: 0, max: 90, step: 0.5,
+    description: 'Maximum steering angle in degrees. Higher = tighter turning radius.',
+  },
+  {
+    field: 'fTractionCurveMax',
+    label: 'Traction Max',
+    group: 'Traction',
+    type: 'float',
+    min: 0, max: 10, step: 0.01,
+    description: 'Peak traction value at low wheel slip. Higher = more grip from a standstill.',
+  },
+  {
+    field: 'fTractionCurveMin',
+    label: 'Traction Min',
+    group: 'Traction',
+    type: 'float',
+    min: 0, max: 10, step: 0.01,
+    description: 'Traction value at higher wheel slip. Typical vanilla values 1.5–2.0.',
+  },
+  {
+    field: 'fTractionCurveLateral',
+    label: 'Lateral Traction',
+    group: 'Traction',
+    type: 'float',
+    min: 0, max: 90, step: 0.5,
+    description: 'Angle at which lateral traction falls off. Lower = slides earlier, higher = more lateral grip.',
+  },
+  {
+    field: 'fTractionSpringDeltaMax',
+    label: 'Traction Spring Delta',
+    group: 'Traction',
+    type: 'float',
+    min: 0, max: 1, step: 0.01,
+    description: 'Maximum traction spring delta for the contact patch. Affects grip feel.',
+  },
+  {
+    field: 'fLowSpeedTractionLossMult',
+    label: 'Low Speed Traction Loss',
+    group: 'Traction',
+    type: 'float',
+    min: 0, max: 10, step: 0.1,
+    description: 'Traction loss multiplier at very low speeds. Higher = more wheel spin from a stop.',
+  },
+  {
+    field: 'fCamberStiffnesss',
+    label: 'Camber Stiffness',
+    group: 'Traction',
+    type: 'float',
+    min: -10, max: 10, step: 0.01,
+    description: 'Wheel camber stiffness. Affects how much lateral force is generated during cornering.',
+  },
+  {
+    field: 'fTractionBiasFront',
+    label: 'Traction Bias Front',
+    group: 'Traction',
+    type: 'float',
+    min: 0, max: 1, step: 0.01,
+    description: 'Traction force distribution between front and rear axles.',
+  },
+  {
+    field: 'fTractionLossMult',
+    label: 'Traction Loss Mult',
+    group: 'Traction',
+    type: 'float',
+    min: 0, max: 10, step: 0.1,
+    description: 'Overall traction loss multiplier. Higher = more slippery on rough surfaces.',
+  },
+
+  // Suspension
+  {
+    field: 'fSuspensionForce',
+    label: 'Suspension Force',
+    group: 'Suspension',
+    type: 'float',
+    min: 0, max: 10, step: 0.01,
+    description: 'Suspension spring stiffness. Higher = stiffer ride, better at high speed.',
+  },
+  {
+    field: 'fSuspensionCompDamp',
+    label: 'Compression Damp',
+    group: 'Suspension',
+    type: 'float',
+    min: 0, max: 10, step: 0.01,
+    description: 'Compression damping. Controls how fast the suspension compresses over bumps.',
+  },
+  {
+    field: 'fSuspensionReboundDamp',
+    label: 'Rebound Damp',
+    group: 'Suspension',
+    type: 'float',
+    min: 0, max: 10, step: 0.01,
+    description: 'Rebound damping. Controls how fast the suspension extends after compression.',
+  },
+  {
+    field: 'fSuspensionUpperLimit',
+    label: 'Upper Limit',
+    group: 'Suspension',
+    type: 'float',
+    min: 0, max: 1, step: 0.01,
+    description: 'Maximum upward travel of the suspension from the rest position.',
+  },
+  {
+    field: 'fSuspensionLowerLimit',
+    label: 'Lower Limit',
+    group: 'Suspension',
+    type: 'float',
+    min: -1, max: 0, step: 0.01,
+    description: 'Maximum downward travel of the suspension from the rest position.',
+  },
+  {
+    field: 'fSuspensionRaise',
+    label: 'Suspension Raise',
+    group: 'Suspension',
+    type: 'float',
+    min: -0.5, max: 0.5, step: 0.01,
+    description: 'Raises or lowers the vehicle body relative to the wheels. Positive = raised.',
+  },
+  {
+    field: 'fSuspensionBiasFront',
+    label: 'Suspension Bias Front',
+    group: 'Suspension',
+    type: 'float',
+    min: 0, max: 1, step: 0.01,
+    description: 'Suspension stiffness distribution between front and rear axles.',
+  },
+  {
+    field: 'fAntiRollBarForce',
+    label: 'Anti-Roll Bar Force',
+    group: 'Suspension',
+    type: 'float',
+    min: 0, max: 10, step: 0.01,
+    description: 'Anti-roll bar spring force. Higher = less body roll during cornering.',
+  },
+  {
+    field: 'fAntiRollBarBiasFront',
+    label: 'Anti-Roll Bar Bias Front',
+    group: 'Suspension',
+    type: 'float',
+    min: 0, max: 1, step: 0.01,
+    description: 'Anti-roll bar stiffness bias between front and rear axles.',
+  },
+  {
+    field: 'fRollCentreHeightFront',
+    label: 'Roll Centre Front',
+    group: 'Suspension',
+    type: 'float',
+    min: -1, max: 1, step: 0.01,
+    description: 'Roll centre height at the front axle. Affects weight transfer during cornering.',
+  },
+  {
+    field: 'fRollCentreHeightRear',
+    label: 'Roll Centre Rear',
+    group: 'Suspension',
+    type: 'float',
+    min: -1, max: 1, step: 0.01,
+    description: 'Roll centre height at the rear axle. Affects weight transfer during cornering.',
+  },
+
+  // Damage
+  {
+    field: 'fCollisionDamageMult',
+    label: 'Collision Damage',
+    group: 'Damage',
+    type: 'float',
+    min: 0, max: 10, step: 0.1,
+    description: 'Multiplier for damage taken from collisions. 0 = invulnerable to impacts.',
+  },
+  {
+    field: 'fWeaponDamageMult',
+    label: 'Weapon Damage',
+    group: 'Damage',
+    type: 'float',
+    min: 0, max: 10, step: 0.1,
+    description: 'Multiplier for damage taken from weapons and bullets.',
+  },
+  {
+    field: 'fDeformationDamageMult',
+    label: 'Deformation Damage',
+    group: 'Damage',
+    type: 'float',
+    min: 0, max: 10, step: 0.1,
+    description: 'How much the vehicle body deforms on impact. 0 = no deformation.',
+  },
+  {
+    field: 'fEngineDamageMult',
+    label: 'Engine Damage',
+    group: 'Damage',
+    type: 'float',
+    min: 0, max: 10, step: 0.1,
+    description: 'Multiplier for engine damage taken from impacts.',
+  },
+
+  // Misc
+  {
+    field: 'fPetrolTankVolume',
+    label: 'Tank Volume',
+    group: 'Misc',
+    type: 'float',
+    min: 0, max: 200, step: 1,
+    description: 'Petrol tank volume in litres. Larger tanks take longer to ignite when shot.',
+  },
+  {
+    field: 'fOilVolume',
+    label: 'Oil Volume',
+    group: 'Misc',
+    type: 'float',
+    min: 0, max: 20, step: 0.1,
+    description: 'Engine oil volume. Affects how quickly the engine degrades when damaged.',
+  },
+  {
+    field: 'vecCentreOfMassOffset',
+    label: 'Centre of Mass',
+    group: 'Misc',
+    type: 'vector',
+    min: -5, max: 5, step: 0.01,
+    description: 'Offset of the centre of mass from the vehicle origin (X/Y/Z). Shifting it rearward can improve stability.',
+  },
+  {
+    field: 'vecInertiaMultiplier',
+    label: 'Inertia Multiplier',
+    group: 'Misc',
+    type: 'vector',
+    min: 0.1, max: 10, step: 0.01,
+    description: 'Multiplier for the vehicle\'s moment of inertia (X/Y/Z). Higher Y/Z = more resistance to pitching/rolling.',
+  },
+];

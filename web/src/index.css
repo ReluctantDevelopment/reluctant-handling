@@ -1,0 +1,42 @@
+@import url("https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&display=swap");
+
+:root {
+  --main-text-color: #fff;
+  --font-primary: "Bai Jamjuree", sans-serif;
+  --font-title: "Bai Jamjuree", sans-serif;
+  --ui-accent: #60a5fa;
+  --mantine-color-body: transparent !important;
+  color-scheme: normal !important;
+}
+
+[data-mantine-color-scheme="dark"],
+[data-mantine-color-scheme="light"] {
+  --mantine-color-body: transparent !important;
+  color-scheme: normal !important;
+}
+
+* {
+  margin: 0;
+  box-sizing: border-box;
+}
+
+html {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  background: transparent !important;
+  background-color: transparent !important;
+  overflow: hidden;
+  height: 100vh;
+}
+
+#root {
+  height: 100%;
+  background: transparent !important;
+  background-color: transparent !important;
+}
